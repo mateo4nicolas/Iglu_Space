@@ -17,6 +17,7 @@ import CronogramaContenidosPage from './pages/CronogramaContenidos'
 import CobroClientesPage from './pages/CobroClientes'
 import ConfiguracionPage from './pages/Configuracion'
 import SeguimientoPautaPage from './pages/SeguimientoPauta'
+import DivisionCuentasPage from './pages/DivisionCuentas'
 import ToastContainer from './components/ui/Toast'
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/dashboard"     element={<Dashboard />} />
             <Route path="/cronograma"    element={<CronogramaPage />} />
             <Route path="/departamentos" element={<DepartamentosPage />} />
+            <Route path="/division-cuentas" element={<DivisionCuentasPage />} />
             <Route path="/grabaciones"   element={<GrabacionesPage />} />
             <Route path="/clientes"      element={<ClientesPage />} />
             <Route path="/matriz"        element={<MatrizPage />} />

@@ -679,7 +679,7 @@ function SectionRows({ section, clientId, mes, config, hasVector, networks, L, r
             </td>}
             {L.customCreativo.map(c => (
               <td key={c.id} className={styles.cellEditable}>
-                <CustomCell tipo={c.tipo} value={row.extra?.[c.id]} inputClassName={styles.cellInput} onCommit={v => updateRow(row.id, { extra: { ...(row.extra || {}), [c.id]: v } })} />
+                <CustomCell tipo={c.tipo} value={row.extra?.[c.id]} inputClassName={styles.cellInput} onCommit={v => updateRow(row.id, { extra: { [c.id]: v } })} />
               </td>
             ))}
             {networks.map(n => (
@@ -696,7 +696,7 @@ function SectionRows({ section, clientId, mes, config, hasVector, networks, L, r
             ))}
             {L.customFinal.map(c => (
               <td key={c.id} className={styles.cellEditable}>
-                <CustomCell tipo={c.tipo} value={row.extra?.[c.id]} inputClassName={styles.cellInput} onCommit={v => updateRow(row.id, { extra: { ...(row.extra || {}), [c.id]: v } })} />
+                <CustomCell tipo={c.tipo} value={row.extra?.[c.id]} inputClassName={styles.cellInput} onCommit={v => updateRow(row.id, { extra: { [c.id]: v } })} />
               </td>
             ))}
             {L.show('col_observaciones') && (

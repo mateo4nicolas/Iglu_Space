@@ -351,7 +351,7 @@ function AdminView({ itemsByUser, onToggle, onDelete, onEdit, obsHandlers, isDon
               <p className={styles.uName}>
                 {assignee?.username || assignee?.display_name || assignee?.full_name || 'Sin nombre'}
               </p>
-              <p className={styles.uCount}>{items.filter(i => i.is_done).length}/{items.length} listos</p>
+              <p className={styles.uCount}>{items.filter(i => (isDoneByUser ? isDoneByUser(i, uid) : i.is_done)).length}/{items.length} listos</p>
             </div>
           </div>
           <div className={styles.itemList}>
