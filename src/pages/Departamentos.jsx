@@ -10,6 +10,7 @@ import ColumnSettings from '../components/tasks/ColumnSettings'
 import { cycleLabel, currentMesBase } from '../utils/cycleLabel'
 import { sharedSentCount } from '../utils/sharedTask'
 import NewClientBadge from '../components/ui/NewClientBadge'
+import UnreadBadge from '../components/ui/UnreadBadge'
 import styles from './Departamentos.module.css'
 
 export default function DepartamentosPage() {
@@ -497,7 +498,8 @@ function TaskCard({ task, isAdmin, onClick, getOppositeColumns, onMove }) {
   const assigneeName = task.profiles ? (task.profiles.username || task.profiles.display_name || task.profiles.full_name) : null
 
   return (
-    <div className={styles.card} onClick={onClick}>
+    <div className={styles.card} onClick={onClick} style={{ position: 'relative' }}>
+      <UnreadBadge taskId={task.id} />
       <div className={styles.cardBar} style={{ background: priorityColors[task.priority] || 'var(--border)' }} />
       <div className={styles.cardBody}>
         {task.is_finished && <span className="badge badge-danger" style={{ fontSize: 10, marginBottom: 4 }}>Finalizado</span>}

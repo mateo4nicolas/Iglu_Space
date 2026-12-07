@@ -14,6 +14,7 @@ import styles from './Cronograma.module.css'
 import { notifyTasksChanged } from '../utils/taskEvents'
 import ObservationsList from '../components/schedule/ObservationsList'
 import MetaProgressBar from '../components/ui/MetaProgressBar'
+import UnreadBadge from '../components/ui/UnreadBadge'
 
 export default function CronogramaPage() {
   const { isAdmin } = useAuth()
@@ -433,6 +434,8 @@ function PendienteItem({ item, isAdmin, onToggle, onDelete, onEdit, obsHandlers,
   }
 
   return (
+    <div style={{ position: 'relative' }}>
+    {isNative && <UnreadBadge taskId={item.task_id} />}
     <div className={`${styles.item} ${allDone ? styles.itemDone : ''}`}>
       <button
         ref={checkRef}
@@ -514,6 +517,7 @@ function PendienteItem({ item, isAdmin, onToggle, onDelete, onEdit, obsHandlers,
           </button>
         )}
       </div>
+    </div>
     </div>
   )
 }

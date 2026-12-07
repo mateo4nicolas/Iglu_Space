@@ -8,12 +8,23 @@ import styles from './TaskModal.module.css'
 import { cycleLabelLower } from '../../utils/cycleLabel'
 import ClientResumenLinks from './ClientResumenLinks'
 import { sharedMembers, memberSentAt, sharedSentCount } from '../../utils/sharedTask'
+import { markTaskChatRead } from '../../utils/chatReads'
+import { useUnreadChats } from '../../hooks/useUnreadChats'
 
 const PERIOD_LABELS = { '1_31': '1 al 31', '15_14': '15 al 14' }
 
 export default function TaskModal({ task, columns, onClose, onUpdate, onApprove, onDelete }) {
   const { profile, isAdmin } = useAuth()
   const { messages, loading: chatLoading, sendMessage, sendFile, sendFiles, editMessage, deleteMessage } = useTaskChat(task?.id)
+  const { clear: clearUnread } = useUnreadChats()
+
+  // Al abrir la tarea se marca su chat como leído SOLO para quien la abrió
+  // (a los demás se les siguen sumando hasta que la abran)
+  useEffect(() => {
+    if (!task?.id || chatLoading) return
+    clearUnread(task.id)
+    markTaskChatRead(task.id)
+  }, [task?.id, chatLoading, messages.length, clearUnread])
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
   const [editing, setEditing] = useState(false)
