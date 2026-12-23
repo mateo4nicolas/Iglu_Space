@@ -18,6 +18,7 @@ import CobroClientesPage from './pages/CobroClientes'
 import ConfiguracionPage from './pages/Configuracion'
 import SeguimientoPautaPage from './pages/SeguimientoPauta'
 import DivisionCuentasPage from './pages/DivisionCuentas'
+import HorasExtrasPage from './pages/HorasExtras'
 import ToastContainer from './components/ui/Toast'
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="/seguimiento-pauta" element={<SeguimientoPautaPage />} />
             <Route path="/cobro-clientes" element={<FinancialAccessRoute><CobroClientesPage /></FinancialAccessRoute>} />
             <Route path="/equipo"        element={<AdminRoute><EquipoPage /></AdminRoute>} />
+            <Route path="/horas-extras"  element={<AdminRoute><HorasExtrasPage /></AdminRoute>} />
             <Route path="/admin"         element={<AdminRoute><AdminPage /></AdminRoute>} />
             <Route path="/configuracion" element={<ConfiguracionPage />} />
           </Route>

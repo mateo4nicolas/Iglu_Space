@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { personalTaskView } from '../utils/sharedTask'
 import { notifyTasksChanged, useTasksChanged } from '../utils/taskEvents'
+import { isCMDepartmentName, isSupervisorColumn } from '../utils/cmDepartment'
 
 export function useTasks(departmentId) {
   const { profile, isAdmin, isSuperAdmin } = useAuth()
@@ -10,6 +11,17 @@ export function useTasks(departmentId) {
   const [columns, setColumns] = useState([])
   const [allColumns, setAllColumns] = useState([])
   const [loading, setLoading] = useState(true)
+  const [deptName, setDeptName] = useState(null)
+
+  // Miembros (no admin/supervisor) del departamento CM ven y pueden mover
+  // tareas en todas las columnas: las de supervisor y las suyas.
+  const isCMView = !isAdmin && !isSuperAdmin && isCMDepartmentName(deptName)
+
+  useEffect(() => {
+    if (!departmentId) return
+    supabase.from('departments').select('name').eq('id', departmentId).maybeSingle()
+      .then(({ data }) => setDeptName(data?.name || null))
+  }, [departmentId])
 
   const fetchColumns = useCallback(async () => {
     if (!departmentId) return
@@ -22,14 +34,14 @@ export function useTasks(departmentId) {
     const allCols = data || []
     setAllColumns(allCols)
 
-    if (isSuperAdmin) {
+    if (isSuperAdmin || isCMView) {
       setColumns(allCols)
     } else if (isAdmin) {
       setColumns(allCols.filter(c => c.owner_role === 'admin' || (!c.owner_role && c.auto_assign_to !== 'user')))
     } else {
       setColumns(allCols.filter(c => c.owner_role === 'user'))
     }
-  }, [departmentId, isAdmin, isSuperAdmin])
+  }, [departmentId, isAdmin, isSuperAdmin, isCMView])
 
   const fetchTasks = useCallback(async () => {
     if (!profile || !departmentId) return
@@ -39,22 +51,31 @@ export function useTasks(departmentId) {
       .eq('department_id', departmentId)
       .order('created_at', { ascending: false })
 
-    if (!isAdmin && !isSuperAdmin) {
+    // CM: trae todas las tareas del depto y el filtro de visibilidad va en el memo.
+    if (!isAdmin && !isSuperAdmin && !isCMView) {
       query = query.or(`assigned_to.eq.${profile.id},created_by.eq.${profile.id},shared_with.cs.{${profile.id}}`)
     }
 
     const { data } = await query
     setRawTasks(data || [])
     setLoading(false)
-  }, [profile, isAdmin, isSuperAdmin, departmentId])
+  }, [profile, isAdmin, isSuperAdmin, departmentId, isCMView])
 
   // Editores: las tareas compartidas se muestran en la columna propia de cada
   // uno y se ocultan cuando ya mandaron su parte. Admin/supervisor ve la
   // tarea real (llega a sus columnas solo cuando todos la mandaron).
   const tasks = useMemo(() => {
     if (isAdmin || isSuperAdmin || !profile) return rawTasks
+    if (isCMView) {
+      const supervisorColIds = new Set(allColumns.filter(isSupervisorColumn).map(c => c.id))
+      const mine = t => t.assigned_to === profile.id || t.created_by === profile.id || (t.shared_with || []).includes(profile.id)
+      return rawTasks
+        .filter(t => supervisorColIds.has(t.column_id) || mine(t))
+        .map(t => personalTaskView(t, profile.id, allColumns))
+        .filter(Boolean)
+    }
     return rawTasks.map(t => personalTaskView(t, profile.id, allColumns)).filter(Boolean)
-  }, [rawTasks, allColumns, isAdmin, isSuperAdmin, profile])
+  }, [rawTasks, allColumns, isAdmin, isSuperAdmin, profile, isCMView])
 
   useTasksChanged(fetchTasks)
 
@@ -82,6 +103,8 @@ export function useTasks(departmentId) {
     if (!data) return []
     if (isSuperAdmin) {
       return data
+    } else if (isCMView) {
+      return data.filter(c => !task || c.id !== task.column_id)
     } else if (isAdmin) {
       return data.filter(c => c.owner_role === 'user')
     } else {
@@ -196,5 +219,5 @@ export function useTasks(departmentId) {
     return { error: null }
   }
 
-  return { tasks, columns, loading, createTask, updateTask, moveTask, deleteTask, saveColumn, deleteColumn, refreshColumns, getOppositeColumns, refetch: fetchTasks }
+  return { tasks, columns, allColumns, isCMView, loading, createTask, updateTask, moveTask, deleteTask, saveColumn, deleteColumn, refreshColumns, getOppositeColumns, refetch: fetchTasks }
 }

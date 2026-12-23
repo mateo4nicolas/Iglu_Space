@@ -18,6 +18,7 @@ const adminNavBase = [
   { to: '/matriz',        icon: MatrizIcon,    label: 'Matriz de Control' },
   { to: '/contenido-extra', icon: ExtraIcon,   label: 'Contenido Extra' },
   { to: '/equipo',        icon: TeamIcon,      label: 'Equipo' },
+  { to: '/horas-extras',  icon: ClockIcon,     label: 'Horas Extras' },
   { to: '/admin',         icon: AdminIcon,     label: 'Admin', divider: true },
   { to: '/configuracion', icon: SettingsIcon,  label: 'Configuración' },
 ]
@@ -111,6 +112,7 @@ export default function Sidebar() {
 }
 
 function DivisionIcon() { return <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.5"/><path d="M10 2.5V10l5.3 5.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg> }
+function ClockIcon()    { return <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10.5" r="7" stroke="currentColor" strokeWidth="1.5"/><path d="M10 6.5v4l2.6 1.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M15.5 3.5l1.5 1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg> }
 function HomeIcon()     { return <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M8 18v-6h4v6" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg> }
 function CalendarIcon() { return <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="13" rx="2" stroke="currentColor" strokeWidth="1.5"/><path d="M3 8h14M7 2v4M13 2v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg> }
 function DeptIcon()     { return <svg width="15" height="15" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.5"/></svg> }

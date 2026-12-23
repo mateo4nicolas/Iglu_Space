@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import AddUserModal from '../components/team/AddUserModal'
+import UserInfoModal from '../components/team/UserInfoModal'
 import styles from './Equipo.module.css'
 
 export default function EquipoPage() {
@@ -22,8 +23,10 @@ export default function EquipoPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [infoMap, setInfoMap] = useState({}) // { userId: { nombres_completos, jornada_horas } } — solo Supervisor/Admin
+  const [infoUserId, setInfoUserId] = useState(null)
 
-  useEffect(() => { fetchAll() }, [])
+  useEffect(() => { fetchAll() }, [isAdmin])
 
   async function fetchAll() {
     const [{ data: p }, { data: d }, { data: pd }, { data: pa }, { data: fa }, { data: ea }] = await Promise.all([
@@ -46,6 +49,12 @@ export default function EquipoPage() {
     setCronogramaAccess((pa || []).map(r => r.user_id))
     setCobroAccess((fa || []).map(r => r.user_id))
     setEstructuraAccess((ea || []).map(r => r.user_id))
+    if (isAdmin) {
+      const { data: info } = await supabase.from('profile_info').select('user_id, nombres_completos, jornada_horas')
+      const im = {}
+      ;(info || []).forEach(r => { im[r.user_id] = r })
+      setInfoMap(im)
+    }
     setLoading(false)
   }
 
@@ -152,6 +161,17 @@ export default function EquipoPage() {
         <AddUserModal onClose={() => setShowAddUser(false)} onCreated={fetchAll} />
       )}
 
+      {isAdmin && infoUserId && profiles.find(x => x.id === infoUserId) && (
+        <UserInfoModal
+          user={profiles.find(x => x.id === infoUserId)}
+          info={infoMap[infoUserId]}
+          canEdit={isSuperAdmin}
+          editorId={myProfile?.id}
+          onClose={() => setInfoUserId(null)}
+          onSaved={fetchAll}
+        />
+      )}
+
       <div className={styles.userList}>
         {profiles.map(p => {
           const userDeptIds = profileDepts[p.id] || []
@@ -175,6 +195,15 @@ export default function EquipoPage() {
                     </span>
                     {(isAdmin || p.id === myProfile?.id) && (
                       <button className={styles.editNameBtn} onClick={() => { setEditingName(p.id); setNameVal(p.display_name || p.full_name) }} title="Editar nombre"><EditIcon /></button>
+                    )}
+                    {isAdmin && (
+                      <button
+                        className={`${styles.editNameBtn} ${infoMap[p.id]?.nombres_completos || infoMap[p.id]?.jornada_horas ? styles.infoBtnFilled : ''}`}
+                        onClick={() => setInfoUserId(p.id)}
+                        title={isSuperAdmin ? 'Información (editar)' : 'Información'}
+                      >
+                        <InfoIcon />
+                      </button>
                     )}
                   </div>
                 )}
@@ -342,6 +371,7 @@ function MultiDeptPicker({ departments, selected, onSave, onCancel }) {
   )
 }
 
+function InfoIcon() { return <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.2"/><path d="M8 7.2v4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/><circle cx="8" cy="4.9" r="0.85" fill="currentColor"/></svg> }
 function EditIcon() { return <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M11 2l3 3-9 9H2v-3l9-9z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/></svg> }
 function TrashIcon() { return <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2.5 4h11M6 4V2.5h4V4M5 4l.5 9.5a1 1 0 001 1h5a1 1 0 001-1L13 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg> }
 function DeptIcon() { return <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.2"/><rect x="9" y="1" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.2"/><rect x="1" y="9" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.2"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.2"/></svg> }

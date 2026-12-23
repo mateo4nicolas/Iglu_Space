@@ -340,7 +340,7 @@ function ClientesBoard({ isAdmin }) {
 
 // ── Kanban ──────────────────────────────────────────────────────────────────
 function DeptKanban({ departmentId, isAdmin }) {
-  const { tasks, columns, loading, createTask, updateTask, moveTask, deleteTask, saveColumn, deleteColumn, getOppositeColumns } = useTasks(departmentId)
+  const { tasks, columns, allColumns, isCMView, loading, createTask, updateTask, moveTask, deleteTask, saveColumn, deleteColumn, getOppositeColumns } = useTasks(departmentId)
   const [selectedTask, setSelectedTask] = useState(null)
   const [showCreate, setShowCreate] = useState(false)
   const [showColSettings, setShowColSettings] = useState(false)
@@ -418,7 +418,7 @@ function DeptKanban({ departmentId, isAdmin }) {
       {selectedTask && (
         <TaskModal
           task={selectedTask}
-          columns={columns}
+          columns={isCMView ? allColumns : columns}
           onClose={() => setSelectedTask(null)}
           onUpdate={async (id, data) => { const r = await updateTask(id, data); if (!r?.error) setSelectedTask(null); return r }}
           onApprove={async (id, approved) => {
@@ -429,7 +429,7 @@ function DeptKanban({ departmentId, isAdmin }) {
         />
       )}
       {showCreate && (
-        <CreateTaskModal columns={columns} departmentId={departmentId} onClose={() => setShowCreate(false)} onCreate={createTask} />
+        <CreateTaskModal columns={isCMView ? columns.filter(c => c.owner_role === 'user') : columns} departmentId={departmentId} onClose={() => setShowCreate(false)} onCreate={createTask} />
       )}
       {showColSettings && isAdmin && (
         <ColumnSettings
